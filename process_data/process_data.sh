@@ -9,6 +9,16 @@ fi
 source_dir=$1    
 field_flag=""
 clean_flag=""
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd "$script_dir/.." && pwd)"
+
+if [ -n "$PYTHON" ]; then
+    python_cmd="$PYTHON"
+elif [ -x "$repo_root/.venv/bin/python" ]; then
+    python_cmd="$repo_root/.venv/bin/python"
+else
+    python_cmd="python3"
+fi
 
 # Check if the optional "field" parameter is provided
 if [[ "$2" == "--field" || "$3" == "--field" ]]; then
@@ -106,22 +116,22 @@ process_file() {
         return
     fi
 
-    python3 prep_decompiled.py "$decompiled_dir/$binname.decompiled" $decompiled_files_dir $decompiled_vars_dir >> "$logs_dir/parse_decompiled_errors"
+    "$python_cmd" prep_decompiled.py "$decompiled_dir/$binname.decompiled" $decompiled_files_dir $decompiled_vars_dir >> "$logs_dir/parse_decompiled_errors"
 
-    python3 parse_dwarf.py $bin_dir"/$binname" --save_dir=$debuginfo_subprograms_dir
+    "$python_cmd" parse_dwarf.py $bin_dir"/$binname" --save_dir=$debuginfo_subprograms_dir
 
 
     if [ -n "$field_flag" ]; then
-        python3 init_align.py $decompiled_vars_dir $debuginfo_subprograms_dir $decompiled_files_dir $align_var $train_var --bin $binname >> "$source_dir/logs/align_errors"
+        "$python_cmd" init_align.py $decompiled_vars_dir $debuginfo_subprograms_dir $decompiled_files_dir $align_var $train_var --bin $binname >> "$source_dir/logs/align_errors"
 
 
         echo "#!/bin/bash" > "$commands_dir/$binname"_command.sh
-        python3 gen_command.py $decompiled_files_dir "$source_dir" --bin $binname >> "$commands_dir/$binname"_command.sh
+        "$python_cmd" gen_command.py $decompiled_files_dir "$source_dir" --bin $binname >> "$commands_dir/$binname"_command.sh
         bash "$commands_dir/$binname"_command.sh >> "$logs_dir/clang_errors" 2>&1
 
-        python3 align_field.py $align_var $field_access_dir $train_field --bin $binname >> $logs_dir/align_field_errors
+        "$python_cmd" align_field.py $align_var $field_access_dir $train_field --bin $binname >> "$logs_dir/align_field_errors"
     else
-        python3 init_align.py $decompiled_vars_dir $debuginfo_subprograms_dir $decompiled_files_dir $align_var $train_var --bin $binname --ignore_complex >> "$source_dir/logs/align_errors"
+        "$python_cmd" init_align.py $decompiled_vars_dir $debuginfo_subprograms_dir $decompiled_files_dir $align_var $train_var --bin $binname --ignore_complex >> "$source_dir/logs/align_errors"
     fi
 
     echo "$binname" >> "$donefiles"
