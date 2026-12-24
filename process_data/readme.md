@@ -45,6 +45,23 @@ cd /home/ReSym/process_data/
 bash process_data.sh /home/data [--clean] [--field]
 ```
 
+### Run with Docker Compose
+
+From the repository root, build the image and process the mounted `sample_data`
+directory:
+
+```bash
+docker compose run --rm process-data
+```
+
+The Compose service mounts `./sample_data` at `/home/data` and runs the script
+with `--field` by default. Results are written back to the host's `sample_data`
+directory. To run without field extraction, override the command:
+
+```bash
+docker compose run --rm process-data bash process_data.sh /home/data
+```
+
 - **Required Parameter**: `/home/data` is the path to your data folder (must include `bin` and `decompiled` directories).
 - **Optional Flags**:
   - `--clean`: Cleans up all intermediate results after processing.

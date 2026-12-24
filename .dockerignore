@@ -1,0 +1,5 @@
+.git
+.venv
+sample_data/
+clang-parser/build/
+process_data/__pycache__/

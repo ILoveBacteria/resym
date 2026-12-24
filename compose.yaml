@@ -1,0 +1,9 @@
+services:
+  process-data:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /home/ReSym/process_data
+    volumes:
+      - ./sample_data:/home/data
+    command: ["bash", "process_data.sh", "/home/data", "--field"]
