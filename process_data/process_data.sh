@@ -106,22 +106,22 @@ process_file() {
         return
     fi
 
-    python prep_decompiled.py "$decompiled_dir/$binname.decompiled" $decompiled_files_dir $decompiled_vars_dir >> "$logs_dir/parse_decompiled_errors"
+    python3 prep_decompiled.py "$decompiled_dir/$binname.decompiled" $decompiled_files_dir $decompiled_vars_dir >> "$logs_dir/parse_decompiled_errors"
 
-    python parse_dwarf.py $bin_dir"/$binname" --save_dir=$debuginfo_subprograms_dir
+    python3 parse_dwarf.py $bin_dir"/$binname" --save_dir=$debuginfo_subprograms_dir
 
 
     if [ -n "$field_flag" ]; then
-        python init_align.py $decompiled_vars_dir $debuginfo_subprograms_dir $decompiled_files_dir $align_var $train_var --bin $binname >> "$source_dir/logs/align_errors"
+        python3 init_align.py $decompiled_vars_dir $debuginfo_subprograms_dir $decompiled_files_dir $align_var $train_var --bin $binname >> "$source_dir/logs/align_errors"
 
 
         echo "#!/bin/bash" > "$commands_dir/$binname"_command.sh
-        python gen_command.py $decompiled_files_dir "$source_dir" --bin $binname >> "$commands_dir/$binname"_command.sh
+        python3 gen_command.py $decompiled_files_dir "$source_dir" --bin $binname >> "$commands_dir/$binname"_command.sh
         bash "$commands_dir/$binname"_command.sh >> "$logs_dir/clang_errors" 2>&1
 
-        python align_field.py $align_var $field_access_dir $train_field --bin $binname >> $logs_dir/align_field_errors
+        python3 align_field.py $align_var $field_access_dir $train_field --bin $binname >> $logs_dir/align_field_errors
     else
-        python init_align.py $decompiled_vars_dir $debuginfo_subprograms_dir $decompiled_files_dir $align_var $train_var --bin $binname --ignore_complex >> "$source_dir/logs/align_errors"
+        python3 init_align.py $decompiled_vars_dir $debuginfo_subprograms_dir $decompiled_files_dir $align_var $train_var --bin $binname --ignore_complex >> "$source_dir/logs/align_errors"
     fi
 
     echo "$binname" >> "$donefiles"
