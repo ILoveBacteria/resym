@@ -21,6 +21,17 @@ This repository provides artifacts for the paper [**"ReSym: Harnessing LLMs to R
 - **Final results**: Posterior reasoning results for recovering user-defined data structures in folder `posterior_reasoning`. The details and instructions can be found in the folder.
 - **Evaluation scripts**: Evaluation scripts for both VarDecoder and FieldDecoder can be found in the `training_src` folder.
 
+## Generating Data
+
+From the repository root, install the project dependencies and run the data-processing script on the sample data:
+
+```bash
+uv sync
+cd process_data
+bash process_data.sh ../sample_data/ --field
+```
+
+The input data directory must contain `bin/` and `decompiled/` subdirectories. With `--field`, the script generates training data for both VarDecoder and FieldDecoder. The results are written to `sample_data/train_var/` and `sample_data/train_field/`.
 
 
 ## Citing us
